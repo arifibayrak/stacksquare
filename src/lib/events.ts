@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
-import { db, events, type EventItem } from "@/db";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { db, events, type EventItem, type EventSeriesKey } from "@/db";
 
 export type SplitEvents = {
   upcoming: EventItem[];
@@ -18,11 +18,33 @@ function startMs(e: EventItem): number | null {
  * Upcoming: soonest first. Past: most recent first (recap archive order).
  */
 export async function getPublishedEvents(): Promise<SplitEvents> {
+  // Events in a series live on their own archive page, not the main lists.
   const rows = await db
     .select()
     .from(events)
-    .where(eq(events.status, "published"));
+    .where(and(eq(events.status, "published"), isNull(events.series)));
+  return split(rows);
+}
 
+/** Published events of one series, for its archive page (/events/<series>). */
+export async function getSeriesEvents(series: EventSeriesKey): Promise<SplitEvents> {
+  const rows = await db
+    .select()
+    .from(events)
+    .where(and(eq(events.status, "published"), eq(events.series, series)));
+  return split(rows);
+}
+
+/** Series keys that have at least one published event (for the quiet archive links). */
+export async function getPublishedSeries(): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ series: events.series })
+    .from(events)
+    .where(and(eq(events.status, "published"), isNotNull(events.series)));
+  return rows.map((r) => r.series).filter((x): x is string => Boolean(x));
+}
+
+function split(rows: EventItem[]): SplitEvents {
   const now = Date.now();
   const upcoming: EventItem[] = [];
   const past: EventItem[] = [];

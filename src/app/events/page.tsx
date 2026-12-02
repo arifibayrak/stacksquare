@@ -2,7 +2,9 @@ import Script from "next/script";
 import { PublicShell } from "@/components/public-shell";
 import { EventCard } from "@/components/event-card";
 import { FadeIn, MaskedLine, Reveal } from "@/components/motion/reveal";
-import { getPublishedEvents } from "@/lib/events";
+import Link from "next/link";
+import { EVENT_SERIES, type EventSeriesKey } from "@/db/schema";
+import { getPublishedEvents, getPublishedSeries } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,8 @@ export const metadata = {
 };
 
 export default async function EventsPage() {
-  const { upcoming, past } = await getPublishedEvents();
+  const [{ upcoming, past }, seriesKeys] = await Promise.all([getPublishedEvents(), getPublishedSeries()]);
+  const series = seriesKeys.filter((k): k is EventSeriesKey => k in EVENT_SERIES);
   const hasAny = upcoming.length > 0 || past.length > 0;
 
   return (
@@ -45,7 +48,7 @@ export default async function EventsPage() {
             <Reveal>
               <div className="rounded-xl border border-dashed border-[var(--color-rule)] bg-[rgba(24,21,17,0.55)] p-10 text-center backdrop-blur-sm">
                 <p className="text-lg text-[var(--color-ink-soft)]">
-                  No sessions are published yet. The first ones land here soon.
+                  The next session is being planned, and you&rsquo;ll be the first to know.
                 </p>
               </div>
             </Reveal>
@@ -84,6 +87,21 @@ export default async function EventsPage() {
               ))}
             </div>
           </section>
+        )}
+
+        {/* Series archives (e.g. the Turkish Builders Meetup): kept off the main lists, one quiet line for people looking for them. */}
+        {series.length > 0 && (
+          <p className="border-t border-[var(--color-rule)] py-10 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
+            Archive:{" "}
+            {series.map((k, i) => (
+              <span key={k}>
+                {i > 0 && ", "}
+                <Link href={`/events/${k}`} className="underline decoration-[var(--color-rule)] underline-offset-4 transition-colors hover:text-[var(--color-ink)]">
+                  {EVENT_SERIES[k].name}
+                </Link>
+              </span>
+            ))}
+          </p>
         )}
       </main>
       {/* Powers the Luma "Register for Event" checkout buttons on event cards. */}

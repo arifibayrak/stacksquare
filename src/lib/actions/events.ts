@@ -11,6 +11,7 @@ import {
   eventTasks,
   appSettings,
   EVENT_STATUSES,
+  EVENT_SERIES_KEYS,
   SETTING_LUMA_CALENDAR,
 } from "@/db";
 import { slugify } from "@/lib/utils";
@@ -28,6 +29,8 @@ const EventInput = z.object({
   status: z.enum(EVENT_STATUSES).default("draft"),
   featured: z.coerce.boolean().default(false),
   sortOrder: z.coerce.number().int().default(0),
+  // Empty = main events list; a series key = its own archive page only.
+  series: z.enum(EVENT_SERIES_KEYS as [string, ...string[]]).optional().nullable(),
   notes: z.string().optional().nullable(),
   venueId: z.string().uuid().optional().nullable(),
   targetHeadcount: z.preprocess(
@@ -71,6 +74,7 @@ function parseGallery(v: string | null | undefined): string[] | null {
 function revalidatePublic() {
   revalidatePath("/");
   revalidatePath("/events");
+  for (const k of EVENT_SERIES_KEYS) revalidatePath(`/events/${k}`);
 }
 
 export async function createEvent(formData: FormData) {
@@ -96,6 +100,7 @@ export async function createEvent(formData: FormData) {
       status: parsed.status,
       featured: parsed.featured,
       sortOrder: parsed.sortOrder,
+      series: parsed.series ?? null,
       notes: parsed.notes ?? null,
       venueId: parsed.venueId ?? null,
       targetHeadcount: parsed.targetHeadcount,
@@ -137,6 +142,7 @@ export async function updateEvent(id: string, formData: FormData) {
       status: parsed.status,
       featured: parsed.featured,
       sortOrder: parsed.sortOrder,
+      series: parsed.series ?? null,
       notes: parsed.notes ?? null,
       venueId: parsed.venueId ?? null,
       targetHeadcount: parsed.targetHeadcount,

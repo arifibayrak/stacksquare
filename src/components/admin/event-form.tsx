@@ -6,6 +6,8 @@ import { createEvent, updateEvent } from "@/lib/actions/events";
 import {
   EVENT_STATUSES,
   EVENT_STATUS_LABELS,
+  EVENT_SERIES,
+  EVENT_SERIES_KEYS,
   type EventItem,
 } from "@/db/schema";
 
@@ -112,6 +114,23 @@ export function EventForm({
             {EVENT_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {EVENT_STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Series
+          </label>
+          <select
+            name="series"
+            defaultValue={event?.series ?? ""}
+            className="mt-1 block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+          >
+            <option value="">None: homepage and main events list</option>
+            {EVENT_SERIES_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {EVENT_SERIES[k].name}: own archive page only
               </option>
             ))}
           </select>

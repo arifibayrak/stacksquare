@@ -41,13 +41,23 @@ export function EventCard({
         {event.gallery && event.gallery.length > 0 ? (
           <EventGallery images={event.gallery} title={event.title} />
         ) : event.coverImage ? (
+          // The whole cover shows uncropped (square Luma posters included), over a
+          // blurred copy of itself that fills the 16:9 frame.
           <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-soft)]">
+            <Image
+              src={event.coverImage}
+              alt=""
+              aria-hidden
+              fill
+              sizes="(min-width: 1024px) 760px, 92vw"
+              className="scale-110 object-cover opacity-60 blur-2xl"
+            />
             <Image
               src={event.coverImage}
               alt={event.title}
               fill
               sizes="(min-width: 1024px) 760px, 92vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="object-contain transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
         ) : null}

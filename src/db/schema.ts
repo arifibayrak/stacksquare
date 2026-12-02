@@ -629,6 +629,10 @@ export const events = pgTable(
     status: eventStatusEnum("status").default("draft").notNull(),
     featured: boolean("featured").default(false).notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
+    // Optional series key (see EVENT_SERIES). Events in a series stay off the
+    // homepage and the main /events list and get their own archive page at
+    // /events/<series>, linked quietly from the bottom of /events.
+    series: text("series"),
     // Internal-only planning notes, never shown on the public site.
     notes: text("notes"),
     // Internal planning: linked venue plus the fixed logistics core.
@@ -1345,3 +1349,15 @@ export const TASK_STATUS_LABELS: Record<
   open: "Open",
   done: "Done",
 };
+
+// Event series with their own archive page instead of the main events list.
+// Client-safe (no DB import). Key = the `events.series` value and the URL segment.
+export const EVENT_SERIES = {
+  "turkish-builders": {
+    name: "Turkish Builders Meetup",
+    blurb:
+      "A meetup series for the Turkish tech community in London: founders, developers, investors, and tech enthusiasts talking through the realities of building and funding.",
+  },
+} as const;
+export type EventSeriesKey = keyof typeof EVENT_SERIES;
+export const EVENT_SERIES_KEYS = Object.keys(EVENT_SERIES) as EventSeriesKey[];
